@@ -30,9 +30,31 @@ class EmotionTempApp {
     document.getElementById('btn-start').addEventListener('click', () => this.start());
     document.getElementById('btn-retry').addEventListener('click', () => this.show('intro-screen'));
     document.getElementById('btn-share').addEventListener('click', () => this.share());
-    document.getElementById('next-action').addEventListener('click', () => this.trackStage('emotion_temp_next_click'));
+    document.getElementById('next-action').addEventListener('click', () => {
+      this.trackStage('emotion_temp_next_click');
+      const el = document.getElementById('next-action');
+      if (typeof gtag === 'function') {
+        gtag('event', 'content_cta_click', {
+          cta_surface: 'next_step_cta',
+          destination: el.getAttribute('href'),
+          source: 'emotion_temp_result',
+          lang: i18n.getCurrentLanguage()
+        });
+      }
+    });
     document.querySelector('.related-grid').addEventListener('click', event => {
-      if (event.target.closest('.related-card')) this.trackStage('emotion_temp_related_click');
+      const card = event.target.closest('.related-card');
+      if (card) {
+        this.trackStage('emotion_temp_related_click');
+        if (typeof gtag === 'function') {
+          gtag('event', 'content_cta_click', {
+            cta_surface: 'related_tools',
+            destination: card.getAttribute('href'),
+            source: 'emotion_temp_result',
+            lang: i18n.getCurrentLanguage()
+          });
+        }
+      }
     });
     const menu = document.getElementById('lang-menu');
     document.getElementById('lang-toggle').addEventListener('click', event => { event.stopPropagation(); menu.classList.toggle('hidden'); });
